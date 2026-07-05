@@ -23,6 +23,11 @@ body{
     object-fit:cover;
 }
 
+.error{
+    color:#c00;
+    font-weight:bold;
+}
+
 button{
     padding:10px 15px;
     border:none;
