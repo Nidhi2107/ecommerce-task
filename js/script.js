@@ -1,29 +1,51 @@
 console.log("Script loaded");
 const productContainer = document.getElementById("products");
 
-fetch("https://dummyjson.com/products?limit=194")
-  .then(res => res.json())
-  .then(data => {
+function showError(message) {
+  if (productContainer) {
+    productContainer.innerHTML = `<p class="error">${message}</p>`;
+  }
+  console.error(message);
+}
 
-    data.products.forEach(product => {
+if (!productContainer) {
+  console.error('Missing "products" container in the page.');
+} else {
+  fetch("https://dummyjson.com/products?limit=194")
+    .then(res => {
+      if (!res.ok) {
+        throw new Error(`Failed to load products (HTTP ${res.status})`);
+      }
+      return res.json();
+    })
+    .then(data => {
+      if (!data || !Array.isArray(data.products)) {
+        throw new Error("Unexpected response while loading products.");
+      }
 
-      const card = document.createElement("div");
-      card.classList.add("card");
+      data.products.forEach(product => {
 
-      card.innerHTML = `
-        <img src="${product.thumbnail}" alt="">
-        <h3>${product.title}</h3>
-        <p>₹${product.price}</p>
+        const card = document.createElement("div");
+        card.classList.add("card");
 
-        <button onclick="viewProduct(${product.id})">
-            View Details
-        </button>
-      `;
+        card.innerHTML = `
+          <img src="${product.thumbnail}" alt="">
+          <h3>${product.title}</h3>
+          <p>₹${product.price}</p>
 
-      productContainer.appendChild(card);
+          <button onclick="viewProduct(${product.id})">
+              View Details
+          </button>
+        `;
+
+        productContainer.appendChild(card);
+      });
+    })
+    .catch(err => {
+      showError("Could not load products. Please try again later.");
+      console.error(err);
     });
-
-  });
+}
 
 function viewProduct(id){
    window.location.href = `product.html?id=${id}`;
