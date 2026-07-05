@@ -1,16 +1,8 @@
-console.log("Script loaded");
-const productContainer = document.getElementById("products");
+function createProductCard(product) {
+  const card = document.createElement("div");
+  card.classList.add("card");
 
-fetch("https://dummyjson.com/products?limit=194")
-  .then(res => res.json())
-  .then(data => {
-
-    data.products.forEach(product => {
-
-      const card = document.createElement("div");
-      card.classList.add("card");
-
-      card.innerHTML = `
+  card.innerHTML = `
         <img src="${product.thumbnail}" alt="">
         <h3>${product.title}</h3>
         <p>₹${product.price}</p>
@@ -20,11 +12,41 @@ fetch("https://dummyjson.com/products?limit=194")
         </button>
       `;
 
-      productContainer.appendChild(card);
-    });
+  return card;
+}
 
+function renderProducts(products, container) {
+  products.forEach(product => {
+    container.appendChild(createProductCard(product));
   });
+}
 
-function viewProduct(id){
-   window.location.href = `product.html?id=${id}`;
+function fetchProducts() {
+  return fetch("https://dummyjson.com/products?limit=194").then(res => res.json());
+}
+
+function viewProduct(id) {
+  window.location.href = `product.html?id=${id}`;
+}
+
+function initProducts() {
+  console.log("Script loaded");
+
+  const productContainer = document.getElementById("products");
+
+  return fetchProducts().then(data => {
+    renderProducts(data.products, productContainer);
+  });
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    createProductCard,
+    renderProducts,
+    fetchProducts,
+    viewProduct,
+    initProducts
+  };
+} else {
+  initProducts();
 }
