@@ -1,11 +1,15 @@
-let cart = JSON.parse(localStorage.getItem("cart")) || [];
+function getCart() {
+  return JSON.parse(localStorage.getItem("cart")) || [];
+}
 
-const cartContainer = document.getElementById("cart-items");
+function calculateTotal(cart) {
+  return cart.reduce((sum, item) => sum + item.price, 0);
+}
 
-let total = 0;
+function renderCart(cart, cartContainer, totalElement) {
+  let total = 0;
 
-cart.forEach(item => {
-
+  cart.forEach(item => {
     total += item.price;
 
     cartContainer.innerHTML += `
@@ -15,7 +19,23 @@ cart.forEach(item => {
         <p>₹${item.price}</p>
       </div>
     `;
-});
+  });
 
-document.getElementById("total").innerText =
-`Total Bill: ₹${total}`;
+  totalElement.innerText = `Total Bill: ₹${total}`;
+
+  return total;
+}
+
+function initCart() {
+  const cart = getCart();
+  const cartContainer = document.getElementById("cart-items");
+  const totalElement = document.getElementById("total");
+
+  renderCart(cart, cartContainer, totalElement);
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { getCart, calculateTotal, renderCart, initCart };
+} else {
+  initCart();
+}

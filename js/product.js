@@ -1,12 +1,14 @@
-const params = new URLSearchParams(window.location.search);
+function getProductId() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("id");
+}
 
-const id = params.get("id");
+function fetchProduct(id) {
+  return fetch(`https://dummyjson.com/products/${id}`).then(res => res.json());
+}
 
-fetch(`https://dummyjson.com/products/${id}`)
-  .then(res => res.json())
-  .then(product => {
-
-    document.getElementById("product-detail").innerHTML = `
+function renderProduct(product, container) {
+  container.innerHTML = `
       <img src="${product.thumbnail}" width="300">
       <h1>${product.title}</h1>
       <p>${product.description}</p>
@@ -17,16 +19,35 @@ fetch(`https://dummyjson.com/products/${id}`)
       </button>
     `;
 
-    window.currentProduct = product;
+  window.currentProduct = product;
+}
+
+function addToCart() {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  cart.push(window.currentProduct);
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  alert("Added to Cart");
+}
+
+function initProduct() {
+  const id = getProductId();
+
+  return fetchProduct(id).then(product => {
+    renderProduct(product, document.getElementById("product-detail"));
   });
+}
 
-function addToCart(){
-
-   let cart = JSON.parse(localStorage.getItem("cart")) || [];
-
-   cart.push(window.currentProduct);
-
-   localStorage.setItem("cart", JSON.stringify(cart));
-
-   alert("Added to Cart");
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    getProductId,
+    fetchProduct,
+    renderProduct,
+    addToCart,
+    initProduct
+  };
+} else {
+  initProduct();
 }
